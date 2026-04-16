@@ -4,8 +4,8 @@ node_modules/
 .pnp.js
 .yarn/install-state.gz
 
-# Testing
-coverage/
+# Testing (scoped to repo root to avoid matching lib/engine/rails/coverage/)
+/coverage/
 .nyc_output/
 
 # Next.js
@@ -36,6 +36,13 @@ supabase/.temp/
 
 # Vercel
 .vercel
+
+# Railway
+.railway
+
+# Playwright
+playwright-report/
+test-results/
 
 # TypeScript
 *.tsbuildinfo

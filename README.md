@@ -41,14 +41,73 @@ La prioridad de construcción se decide en el discovery de M0.
 
 ## Stack
 
-Next.js App Router + TypeScript + Carbon React + Drizzle + Supabase + Anthropic SDK + Vercel AI SDK.
+Next.js 15 App Router + TypeScript + Carbon React + Drizzle + Supabase (hosted) + Anthropic SDK + Vercel AI SDK. Despliegue en **Railway sobre Docker** (ver [`docs/adr/0002-deploy-railway-docker.md`](docs/adr/0002-deploy-railway-docker.md)).
 
-Integración con el stack de EC (editorial-service, audience-service, notifier-service, rss-service, Jarvis/BFF) como subsistema con API clara y consumidor de eventos del bus RabbitMQ.
+Integración con el stack de EC (editorial-service, audience-service, notifier-service, rss-service, Jarvis/BFF) como subsistema con API clara. En M0 se decide entre webhook HTTP (por defecto, ya implementado en `/api/v1/webhooks/ec`) y consumidor RabbitMQ directo.
+
+## Arquitectura de despliegue
+
+Dos servicios desplegados en el mismo proyecto Railway:
+
+| Servicio | Dockerfile | Config | Healthcheck |
+|----------|-----------|--------|-------------|
+| `web` | `Dockerfile` | `railway.toml` | `GET /api/health` |
+| `worker` | `Dockerfile.worker` | `railway.worker.toml` | — (proceso largo) |
+
+Supabase hosted gestiona Postgres + Auth + RLS + Realtime. Drizzle ORM conecta vía `DATABASE_URL`.
+
+## Desarrollo local
+
+```bash
+# 1. Instalar dependencias
+npm install
+
+# 2. Copiar y rellenar variables de entorno
+cp .env.example .env.local
+
+# 3. Dev server (sin Docker)
+npm run dev            # web en http://localhost:3000
+npm run worker:dev     # worker con watch
+
+# O bien, levantar todo con Docker Compose (equivalente a Railway):
+docker compose up --build
+```
+
+## Despliegue en Railway
+
+1. Crear proyecto Railway y conectar el repo.
+2. Crear **dos servicios** apuntando al mismo repo:
+   - Servicio `web` → Config Path: `railway.toml`
+   - Servicio `worker` → Config Path: `railway.worker.toml`
+3. Configurar variables de entorno (compartidas entre servicios): copiar las de `.env.example` sustituyendo con valores reales del proyecto Supabase, la API key de Anthropic y el secret de webhook.
+4. Railway construye automáticamente con los Dockerfiles y expone `$PORT` al servicio web.
+
+## Estructura del repo
+
+```
+app/                    Next.js App Router (rutas + API)
+  (admin)/              UI de administración
+  (public)/             UI pública (Coverage Hub)
+  api/v1/               API pública versionada
+lib/
+  engine/               Motor de pipeline (carriles, agente libre, guardarraíles)
+  data/                 Herramientas, atajos, adaptadores de fuentes
+  applications/         Definición de cada aplicación
+  integration/          Integración con el stack de EC
+  live-refresh/         Servicio de refresco de datos vivos
+  supabase/             Clientes Supabase (browser, server, admin)
+components/             Componentes UI (Caliope + slot renderers)
+db/                     Drizzle schema + cliente
+supabase/migrations/    Migraciones SQL versionadas
+worker/                 Entry point del servicio worker
+docs/                   Design docs, ADRs, contexto, prototipos
+tests/                  Vitest (unit, integration) + Playwright (e2e)
+```
 
 ## Documentación
 
 - [`docs/plans/`](docs/plans/) — design docs y planes de implementación (Superpowers).
-- [`docs/adr/`](docs/adr/) — Architectural Decision Records (cuando existan).
+- [`docs/adr/`](docs/adr/) — Architectural Decision Records.
 - [`docs/context/`](docs/context/) — documentos de contexto original (visión FIFE, arquitectura agent-native, sistema de diseño Carbon).
 - [`docs/prototypes/`](docs/prototypes/) — prototipos históricos pre-diseño, como referencia.
 

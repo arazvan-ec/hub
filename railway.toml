@@ -1,0 +1,19 @@
+# Railway project config for Caliope-Next.
+# Two services share this repo, each with its own Dockerfile.
+# Connect each service in the Railway dashboard to this repo and
+# point it at the corresponding Dockerfile path.
+
+[build]
+builder = "DOCKERFILE"
+# Default dockerfile; override per-service in Railway UI for the worker:
+#   web     -> Dockerfile
+#   worker  -> Dockerfile.worker
+dockerfilePath = "Dockerfile"
+
+[deploy]
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5
+healthcheckPath = "/api/health"
+healthcheckTimeout = 30
+# Railway injects $PORT. `next start` and the standalone server both honour it.
+startCommand = "node server.js"
