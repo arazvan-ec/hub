@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFE · Mundial 2026 · El Confidencial</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── CARBON TOKENS — White theme ── */
+:root {
+  --cds-background:          #ffffff;
+  --cds-layer-01:            #f4f4f4;
+  --cds-layer-02:            #ffffff;
+  --cds-layer-selected:      #e0e0e0;
+  --cds-border-subtle:       #e0e0e0;
+  --cds-border-strong:       #8d8d8d;
+  --cds-border-inverse:      #161616;
+  --cds-text-primary:        #161616;
+  --cds-text-secondary:      #525252;
+  --cds-text-placeholder:    #a8a8a8;
+  --cds-text-on-color:       #ffffff;
+  --cds-interactive:         #0f62fe;
+  --cds-interactive-hover:   #0353e9;
+  --cds-focus:               #0f62fe;
+  --cds-support-error:       #da1e28;
+  --cds-support-success:     #198038;
+  --cds-support-warning:     #f1c21b;
+  --cds-support-info:        #0043ce;
+  --cds-icon-primary:        #161616;
+  --cds-icon-secondary:      #525252;
+  --esp: #da1e28;
+  --fra: #0f62fe;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── UI SHELL ── */
+.cds-header {
+  height: 48px; background: #161616;
+  display: flex; align-items: center; padding: 0 16px; gap: 0;
+  position: sticky; top: 0; z-index: 200;
+  border-bottom: 1px solid #393939;
+}
+.cds-header__name {
+  font-size: 14px; font-weight: 600; color: #f4f4f4;
+  padding: 0 16px 0 0; border-right: 1px solid #393939;
+  white-space: nowrap;
+}
+.cds-header__name em { font-weight: 300; color: #6f6f6f; font-style: normal; }
+.cds-header__nav { display: flex; align-items: stretch; height: 100%; }
+.cds-header__menu-item {
+  display: flex; align-items: center; padding: 0 16px;
+  font-size: 14px; color: #c6c6c6; text-decoration: none; height: 100%;
+  border-bottom: 2px solid transparent; white-space: nowrap;
+  transition: background .1s, border-color .1s;
+}
+.cds-header__menu-item:hover { background: #2d2d2d; color: #f4f4f4; }
+.cds-header__menu-item--active { border-bottom-color: var(--fra); color: #f4f4f4; }
+.cds-header__global { margin-left: auto; display: flex; }
+.cds-header__action {
+  width: 48px; height: 48px; background: none; border: none;
+  border-left: 1px solid #393939; color: #c6c6c6; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .1s;
+}
+.cds-header__action:hover { background: #2d2d2d; color: #f4f4f4; }
+
+/* ── GRID 16 COLS ── */
+.cds-grid { max-width: 1312px; margin: 0 auto; padding: 0 16px; }
+.cds-row { display: flex; flex-wrap: wrap; margin: 0 -8px; }
+.cds-col { padding: 0 8px; width: 100%; }
+.cds-col--lg-16 { width: 100%; }
+.cds-col--lg-10 { width: 62.5%; }
+.cds-col--lg-6  { width: 37.5%; }
+.cds-col--lg-8  { width: 50%; }
+.cds-col--lg-4  { width: 25%; }
+@media (max-width: 1056px) {
+  .cds-col--lg-10, .cds-col--lg-6,
+  .cds-col--lg-8, .cds-col--lg-4 { width: 100%; }
+}
+@media (max-width: 672px) {
+  .cds-row { margin: 0 -4px; }
+  .cds-col { padding: 0 4px; }
+}
+
+/* ── TILE ── */
+.cds-tile {
+  background: var(--cds-layer-01);
+  padding: 16px;
+  position: relative;
+}
+.cds-tile--clickable {
+  cursor: pointer; display: block;
+  text-decoration: none; color: inherit;
+  transition: background .1s;
+}
+.cds-tile--clickable:hover {
+  background: #e8e8e8;
+  outline: 2px solid var(--cds-interactive);
+  outline-offset: -2px;
+}
+.cds-tile--expandable { padding-bottom: 48px; }
+.cds-tile__expand-btn {
+  position: absolute; bottom: 0; right: 0;
+  width: 48px; height: 48px;
+  background: none; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--cds-icon-secondary); transition: background .1s;
+}
+.cds-tile__expand-btn:hover { background: var(--cds-layer-selected); }
+.cds-tile__expand-btn svg { transition: transform .2s; }
+.cds-tile__expand-btn.open svg { transform: rotate(180deg); }
+.cds-tile__expanded { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--cds-border-subtle); }
+.cds-tile__expanded.open { display: block; }
+
+/* ── TAG ── */
+.cds-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 24px; padding: 0 8px;
+  font-size: 12px; font-weight: 400; border-radius: 0;
+  white-space: nowrap; border: none; cursor: default;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.cds-tag--red      { background: #fff1f1; color: #750e13; }
+.cds-tag--blue     { background: #edf5ff; color: #002d9c; }
+.cds-tag--gray     { background: #e0e0e0; color: #161616; }
+.cds-tag--green    { background: #defbe6; color: #044317; }
+.cds-tag--teal     { background: #d9fbfb; color: #004144; }
+.cds-tag--purple   { background: #f6f2ff; color: #491d8b; }
+.cds-tag--cyan     { background: #e5f6ff; color: #003a6d; }
+.cds-tag--magenta  { background: #fff0f7; color: #740937; }
+
+/* ── PROGRESS BAR ── */
+.cds-progress-bar__label-row {
+  display: flex; justify-content: space-between;
+  font-size: 12px; color: var(--cds-text-secondary);
+  margin-bottom: 8px;
+}
+.cds-progress-bar__track {
+  height: 8px; background: var(--cds-border-subtle); position: relative;
+}
+.cds-progress-bar__bar {
+  height: 100%; background: var(--cds-interactive);
+  transition: width .4s ease;
+}
+.cds-progress-bar__helper {
+  font-size: 12px; color: var(--cds-text-secondary);
+  margin-top: 8px;
+}
+
+/* ── INLINE NOTIFICATION ── */
+.cds-inline-notification {
+  display: flex; align-items: flex-start;
+  background: var(--cds-layer-01);
+  border-left: 3px solid;
+  padding: 14px 16px;
+  gap: 12px;
+}
+.cds-inline-notification--info    { border-left-color: var(--cds-support-info); }
+.cds-inline-notification--warning { border-left-color: var(--cds-support-warning); }
+.cds-inline-notification--success { border-left-color: var(--cds-support-success); }
+.cds-inline-notification__icon { flex-shrink: 0; margin-top: 1px; }
+.cds-inline-notification__content { flex: 1; min-width: 0; }
+.cds-inline-notification__title { font-weight: 600; font-size: 14px; color: var(--cds-text-primary); }
+.cds-inline-notification__subtitle { font-size: 14px; color: var(--cds-text-secondary); margin-top: 2px; }
+.cds-inline-notification__action {
+  background: none; border: none; font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px; color: var(--cds-interactive); cursor: pointer; padding: 0;
+  margin-top: 8px; display: inline-flex; align-items: center; gap: 4px;
+}
+.cds-inline-notification__action:hover { text-decoration: underline; }
+.cds-inline-notification__close {
+  background: none; border: none; cursor: pointer; padding: 0;
+  color: var(--cds-icon-secondary); flex-shrink: 0;
+}
+
+/* ── STRUCTURED LIST ── */
+.cds-structured-list { width: 100%; }
+.cds-structured-list__head .cds-structured-list__row {
+  border-bottom: 1px solid var(--cds-border-strong);
+}
+.cds-structured-list__th {
+  font-size: 12px; font-weight: 600; letter-spacing: .32px;
+  color: var(--cds-text-secondary); padding: 8px 16px; text-align: left;
+}
+.cds-structured-list__row {
+  display: grid; grid-template-columns: 2fr 1fr 1fr;
+  border-bottom: 1px solid var(--cds-border-subtle);
+}
+.cds-structured-list__row:last-child { border-bottom: none; }
+.cds-structured-list__td {
+  font-size: 14px; color: var(--cds-text-primary);
+  padding: 12px 16px;
+}
+.cds-structured-list__td:first-child { color: var(--cds-text-secondary); font-size: 12px; display: flex; align-items: center; }
+
+/* ── SEARCH ── */
+.cds-search {
+  position: relative; display: flex; align-items: center;
+  background: var(--cds-layer-01);
+  border-bottom: 1px solid var(--cds-border-strong);
+  height: 40px;
+}
+.cds-search:focus-within { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+.cds-search__icon { position: absolute; left: 12px; color: var(--cds-icon-secondary); flex-shrink: 0; }
+.cds-search__input {
+  width: 100%; height: 100%; border: none; background: transparent;
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 14px;
+  color: var(--cds-text-primary); padding: 0 40px 0 40px;
+  outline: none;
+}
+.cds-search__input::placeholder { color: var(--cds-text-placeholder); }
+.cds-search__clear {
+  position: absolute; right: 0;
+  width: 40px; height: 40px;
+  background: none; border: none; cursor: pointer;
+  display: none; align-items: center; justify-content: center;
+  color: var(--cds-icon-secondary);
+}
+.cds-search__clear.visible { display: flex; }
+.cds-search__clear:hover { background: var(--cds-layer-selected); }
+
+/* ── TOOLBAR ── */
+.cds-toolbar {
+  display: flex; align-items: center; gap: 0;
+  height: 48px; background: var(--cds-layer-01);
+  border-bottom: 1px solid var(--cds-border-subtle);
+  padding: 0;
+}
+.cds-toolbar__search { flex: 1; height: 100%; }
+.cds-toolbar__search .cds-search { height: 100%; background: var(--cds-layer-01); border-bottom: none; border-right: 1px solid var(--cds-border-subtle); }
+.cds-toolbar__actions { display: flex; align-items: center; padding: 0 8px; gap: 0; }
+
+/* ── BUTTON ── */
+.cds-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 0 16px; height: 40px;
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; font-weight: 400;
+  border: none; cursor: pointer; letter-spacing: .16px;
+  transition: background .1s; white-space: nowrap; border-radius: 0;
+}
+.cds-btn--sm { height: 32px; font-size: 12px; padding: 0 12px; }
+.cds-btn--primary { background: var(--cds-interactive); color: #fff; }
+.cds-btn--primary:hover { background: var(--cds-interactive-hover); }
+.cds-btn--ghost { background: transparent; color: var(--cds-interactive); border: 1px solid transparent; }
+.cds-btn--ghost:hover { background: #e8f1ff; }
+.cds-btn--ghost.active { background: var(--cds-layer-selected); font-weight: 600; }
+
+/* ── DATA TABLE ── */
+.cds-data-table-container { overflow-x: auto; }
+.cds-data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cds-data-table thead th {
+  background: var(--cds-layer-01);
+  font-size: 12px; font-weight: 600; letter-spacing: .32px;
+  color: var(--cds-text-secondary); padding: 12px 16px;
+  text-align: right; border-bottom: 1px solid var(--cds-border-strong);
+  white-space: nowrap; cursor: pointer; user-select: none;
+}
+.cds-data-table thead th:first-child { text-align: left; }
+.cds-data-table thead th:hover { background: #e0e0e0; }
+.cds-data-table tbody td {
+  padding: 12px 16px; text-align: right;
+  border-bottom: 1px solid var(--cds-border-subtle);
+  color: var(--cds-text-secondary);
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+}
+.cds-data-table tbody td:first-child {
+  text-align: left; font-family: 'IBM Plex Sans', sans-serif;
+  color: var(--cds-text-primary); font-size: 14px;
+}
+.cds-data-table tbody tr:hover td { background: #e8e8e8; }
+.cds-data-table tbody tr.highlighted td { background: #edf5ff; }
+.cds-data-table tbody tr:last-child td { border-bottom: none; }
+.pos-dot {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px;
+  font-size: 11px; font-family: 'IBM Plex Mono', monospace; font-weight: 500;
+  margin-right: 8px;
+}
+.pos-dot--q { background: #edf5ff; color: #002d9c; }
+.pos-dot--n { background: var(--cds-layer-selected); color: var(--cds-text-secondary); }
+.cds-table__sort-icon { width: 12px; height: 12px; margin-left: 4px; opacity: .5; }
+
+/* ── SKELETON TEXT ── */
+@keyframes skeleton-shimmer {
+  0%   { opacity: .5; }
+  50%  { opacity: 1; }
+  100% { opacity: .5; }
+}
+.cds-skeleton-text { padding: 4px 0; }
+.cds-skeleton-text__line {
+  height: 14px; background: #e0e0e0; margin-bottom: 8px;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.cds-skeleton-text__line:last-child { margin-bottom: 0; }
+.cds-skeleton-placeholder {
+  background: #e0e0e0; width: 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+/* ── LINK ── */
+.cds-link {
+  color: var(--cds-interactive); text-decoration: none;
+  font-size: 14px;
+}
+.cds-link:hover { text-decoration: underline; }
+.cds-link--inline { font-size: inherit; }
+
+/* ── SECTION SPACER ── */
+.section { padding: 32px 0 0; }
+.section:first-child { padding-top: 24px; }
+.section-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding-bottom: 12px; border-bottom: 1px solid var(--cds-border-subtle);
+  margin-bottom: 16px;
+}
+.section-title { font-size: 14px; font-weight: 600; color: var(--cds-text-primary); }
+.section-helper { font-size: 12px; color: var(--cds-text-secondary); }
+.spacer-16 { height: 16px; }
+.spacer-8  { height: 8px; }
+
+/* ── CHART CONTAINER ── */
+.chart-wrap { position: relative; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     UI SHELL
+════════════════════════════════════════════ -->
+<header class="cds-header">
+  <span class="cds-header__name">FIFE <em>· El Confidencial</em></span>
+  <nav class="cds-header__nav">
+    <a class="cds-header__menu-item cds-header__menu-item--active" href="#">Mundial 2026</a>
+  </nav>
+  <div class="cds-header__global">
+    <button class="cds-header__action" title="Buscar">
+      <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M29 27.586l-7.552-7.552A11.018 11.018 0 1027 14a10.965 10.965 0 00-2.9 7.429zm-15-6.586a9 9 0 119-9 9.01 9.01 0 01-9 9z"/></svg>
+    </button>
+    <button class="cds-header__action" title="Notificaciones">
+      <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M28.707 19.293l-3-3A1 1 0 0025 16V11a9.012 9.012 0 00-8-8.94V0h-2v2.06A9.012 9.012 0 007 11v5l-3 3A1 1 0 004 20v3a1 1 0 001 1h7v1a4 4 0 008 0v-1h7a1 1 0 001-1v-3a1 1 0 00-.293-.707zM18 25a2 2 0 01-4 0v-1h4zm9-3H5v-1.586l3-3A1 1 0 009 17v-6a7 7 0 0114 0v6a1 1 0 00.293.707l3 3z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="cds-grid">
+
+  <!-- ═══════════════════════════════════════════
+       BLOQUE 1 · RESULTADO PARTIDO EN CURSO
+       Components: Tile, Grid, ProgressBar, Tag
+  ════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">Partido en directo</span>
+      <span class="section-helper">Fase de grupos · Jornada 2</span>
+    </div>
+
+    <div class="cds-tile">
+      <!-- Tags -->
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--cds-support-error);display:inline-block;animation:pulse-dot 1.4s ease-in-out infinite"></span>
+          <span class="cds-tag cds-tag--red">En juego</span>
+          <span class="cds-tag cds-tag--gray">Grupo C</span>
+          <span class="cds-tag cds-tag--gray">Jornada 2</span>
+        </div>
+        <span style="font-size:12px;color:var(--cds-text-secondary)">SoFi Stadium · Los Ángeles</span>
+      </div>
+
+      <!-- Grid: Equipo — Score — Equipo -->
+      <div class="cds-row" style="align-items:center;margin-bottom:20px">
+        <div class="cds-col" style="width:33.3%;text-align:center">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:36px;font-weight:500;color:var(--esp);letter-spacing:.06em">ESP</div>
+          <div style="font-size:12px;color:var(--cds-text-secondary);margin-top:4px;letter-spacing:.32px;text-transform:uppercase">España</div>
+        </div>
+        <div class="cds-col" style="width:33.3%;text-align:center">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:72px;font-weight:500;line-height:1;display:flex;align-items:center;justify-content:center;gap:8px">
+            <span style="color:var(--esp)">2</span>
+            <span style="color:var(--cds-border-strong);font-weight:300;font-size:48px">–</span>
+            <span style="color:#009d9a">1</span>
+          </div>
+        </div>
+        <div class="cds-col" style="width:33.3%;text-align:center">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:36px;font-weight:500;color:#009d9a;letter-spacing:.06em">CUW</div>
+          <div style="font-size:12px;color:var(--cds-text-secondary);margin-top:4px;letter-spacing:.32px;text-transform:uppercase">Curazao</div>
+        </div>
+      </div>
+
+      <!-- ProgressBar: minuto del partido -->
+      <div style="margin-bottom:16px">
+        <div class="cds-progress-bar__label-row">
+          <span>Minuto del partido</span>
+          <span style="font-family:'IBM Plex Mono',monospace;color:var(--cds-support-error);font-weight:500">73' / 90'</span>
+        </div>
+        <div class="cds-progress-bar__track">
+          <div class="cds-progress-bar__bar" id="match-bar" style="width:0"></div>
+        </div>
+        <p class="cds-progress-bar__helper">Segundo tiempo · 17 minutos para el final</p>
+      </div>
+
+      <!-- Goleadores -->
+      <div style="display:flex;justify-content:space-between;padding-top:16px;border-top:1px solid var(--cds-border-subtle);font-size:12px;color:var(--cds-text-secondary)">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--esp);flex-shrink:0"></span>
+            Lamine Yamal 23'
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--esp);flex-shrink:0"></span>
+            Morata 61'
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+          <div style="display:flex;align-items:center;gap:6px">
+            Janga 45'
+            <span style="width:6px;height:6px;border-radius:50%;background:#009d9a;flex-shrink:0"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       BLOQUE 3 + 2 · DUELO / CLASIFICACIÓN
+       B3: Grid, Tile, BarChartSimple, StructuredList
+       B2: DataTable, Search, Toolbar
+  ════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="cds-row" style="gap:0">
+
+      <!-- DUELO (col 10) -->
+      <div class="cds-col cds-col--lg-10">
+        <div class="section-header">
+          <span class="section-title">Duelo de estrellas</span>
+          <span class="section-helper">Mejor jugador por selección</span>
+        </div>
+
+        <!-- Grid 2 cols: Tile jugador izq + Tile jugador der -->
+        <div class="cds-row" style="margin-bottom:1px">
+          <div class="cds-col" style="width:calc(50% - 1px)">
+            <div class="cds-tile" style="border-top:2px solid var(--esp)">
+              <div style="font-size:10px;font-weight:600;letter-spacing:.32px;text-transform:uppercase;color:var(--esp);margin-bottom:10px">España</div>
+              <div style="width:44px;height:44px;background:#fff1f1;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:#750e13;margin-bottom:10px">LY</div>
+              <div style="font-size:20px;font-weight:400;margin-bottom:2px">Lamine Yamal</div>
+              <div style="font-size:12px;color:var(--cds-text-secondary);margin-bottom:12px">FC Barcelona</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--cds-border-subtle)">
+                <div style="background:var(--cds-background);padding:8px">
+                  <div style="font-size:10px;color:var(--cds-text-placeholder);text-transform:uppercase;letter-spacing:.32px;margin-bottom:4px">Edad</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:500">17</div>
+                </div>
+                <div style="background:var(--cds-background);padding:8px">
+                  <div style="font-size:10px;color:var(--cds-text-placeholder);text-transform:uppercase;letter-spacing:.32px;margin-bottom:4px">Altura</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;padding-top:3px">176 cm</div>
+                </div>
+                <div style="background:var(--cds-background);padding:8px">
+                  <div style="font-size:10px;color:var(--cds-text-placeholder);text-transform:uppercase;letter-spacing:.32px;margin-bottom:4px">Valor</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;padding-top:3px;color:var(--esp)">€200M</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="width:2px;background:var(--cds-background);display:flex;align-items:center;justify-content:center">
+            <div style="font-size:10px;font-weight:600;color:var(--cds-text-secondary);writing-mode:vertical-rl">vs</div>
+          </div>
+          <div class="cds-col" style="width:calc(50% - 1px)">
+            <div class="cds-tile" style="border-top:2px solid #009d9a">
+              <div style="font-size:10px;font-weight:600;letter-spacing:.32px;text-transform:uppercase;color:#009d9a;margin-bottom:10px">Curazao</div>
+              <div style="width:44px;height:44px;background:#d9fbfb;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:#004144;margin-bottom:10px">RJ</div>
+              <div style="font-size:20px;font-weight:400;margin-bottom:2px">Rangelo Janga</div>
+              <div style="font-size:12px;color:var(--cds-text-secondary);margin-bottom:12px">Roda JC</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--cds-border-subtle)">
+                <div style="background:var(--cds-background);padding:8px">
+                  <div style="font-size:10px;color:var(--cds-text-placeholder);text-transform:uppercase;letter-spacing:.32px;margin-bottom:4px">Edad</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:500">29</div>
+                </div>
+                <div style="background:var(--cds-background);padding:8px">
+                  <div style="font-size:10px;color:var(--cds-text-placeholder);text-transform:uppercase;letter-spacing:.32px;margin-bottom:4px">Altura</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;padding-top:3px">175 cm</div>
+                </div>
+                <div style="background:var(--cds-background);padding:8px">
+                  <div style="font-size:10px;color:var(--cds-text-placeholder);text-transform:uppercase;letter-spacing:.32px;margin-bottom:4px">Valor</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;padding-top:3px;color:#009d9a">€2M</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spacer-8"></div>
+
+        <!-- BarChartSimple: stats comparadas -->
+        <div class="cds-tile">
+          <div style="font-size:11px;font-weight:600;letter-spacing:.32px;text-transform:uppercase;color:var(--cds-text-secondary);margin-bottom:12px">Rendimiento en el torneo</div>
+          <div class="chart-wrap" style="height:180px">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+
+        <div class="spacer-8"></div>
+
+        <!-- StructuredList: stats adicionales -->
+        <div class="cds-tile">
+          <div style="font-size:11px;font-weight:600;letter-spacing:.32px;text-transform:uppercase;color:var(--cds-text-secondary);margin-bottom:12px">Estadísticas completas</div>
+          <div class="cds-structured-list">
+            <div class="cds-structured-list__head">
+              <div class="cds-structured-list__row">
+                <div class="cds-structured-list__th">Estadística</div>
+                <div class="cds-structured-list__th" style="text-align:right;color:var(--esp)">Yamal</div>
+                <div class="cds-structured-list__th" style="text-align:right;color:#009d9a">Janga</div>
+              </div>
+            </div>
+            <div class="cds-structured-list__body">
+              <div class="cds-structured-list__row">
+                <div class="cds-structured-list__td">Goles</div>
+                <div class="cds-structured-list__td" style="text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--esp)">3</div>
+                <div class="cds-structured-list__td" style="text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:500;color:#009d9a">1</div>
+              </div>
+              <div class="cds-structured-list__row">
+                <div class="cds-structured-list__td">Asistencias</div>
+                <div class="cds-structured-list__td" style="text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:500">2</div>
+                <div class="cds-structured-list__td" style="text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:500">0</div>
+              </div>
+              <div class="cds-structured-list__row">
+                <div class="cds-structured-list__td">Partidos jugados</div>
+                <div class="cds-structured-list__td" style="text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:500">2</div>
+                <div class="cds-structured-list__td" style="text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:500">2</div>
+              </div>
+              <div class="cds-structured-list__row">
+                <div class="cds-structured-list__td">Valoración Transfermarkt</div>
+                <div class="cds-structured-list__td" style="text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:500">€200M</div>
+                <div class="cds-structured-list__td" style="text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:500">€2M</div>
+              </div>
+              <div class="cds-structured-list__row">
+                <div class="cds-structured-list__td">Minutos jugados</div>
+                <div class="cds-structured-list__td" style="text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:500">160</div>
+                <div class="cds-structured-list__td" style="text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:500">145</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLASIFICACIÓN (col 6) -->
+      <div class="cds-col cds-col--lg-6" style="padding-left:16px">
+        <div class="section-header">
+          <span class="section-title">Clasificación general</span>
+          <span class="section-helper">Mundial 2026</span>
+        </div>
+
+        <!-- Toolbar + Search -->
+        <div class="cds-toolbar">
+          <div class="cds-toolbar__search">
+            <div class="cds-search">
+              <svg class="cds-search__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M29 27.586l-7.552-7.552A11.018 11.018 0 1027 14a10.965 10.965 0 00-2.9 7.429zm-15-6.586a9 9 0 119-9 9.01 9.01 0 01-9 9z"/></svg>
+              <input class="cds-search__input" id="standings-search" placeholder="Buscar selección..." oninput="filterTable(this.value)">
+              <button class="cds-search__clear" id="search-clear" onclick="clearSearch()">
+                <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M24 9.4L22.6 8 16 14.6 9.4 8 8 9.4l6.6 6.6L8 22.6 9.4 24l6.6-6.6 6.6 6.6 1.4-1.4-6.6-6.6L24 9.4z"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="cds-toolbar__actions">
+            <button class="cds-btn cds-btn--ghost cds-btn--sm active" id="btn-group" onclick="setView('group')">Por grupo</button>
+            <button class="cds-btn cds-btn--ghost cds-btn--sm" id="btn-general" onclick="setView('general')">General</button>
+          </div>
+        </div>
+
+        <!-- DataTable -->
+        <div class="cds-data-table-container" id="standings-table-wrap">
+          <table class="cds-data-table" id="standings-table">
+            <thead>
+              <tr>
+                <th onclick="sortTable(0)" style="text-align:left">Equipo <svg class="cds-table__sort-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2l4 5H4zm0 12L4 9h8z"/></svg></th>
+                <th onclick="sortTable(1)">PJ</th>
+                <th onclick="sortTable(2)">G</th>
+                <th onclick="sortTable(3)">E</th>
+                <th onclick="sortTable(4)">P</th>
+                <th onclick="sortTable(5)">Pts</th>
+              </tr>
+            </thead>
+            <tbody id="standings-body">
+              <!-- Grupo C (highlighted: active game) -->
+              <tr style="background:#fff1f1"><td colspan="6" style="font-size:10px;font-weight:600;letter-spacing:.32px;text-transform:uppercase;color:var(--cds-text-secondary);padding:6px 16px;background:var(--cds-layer-01)">Grupo C · En juego</td></tr>
+              <tr class="highlighted" data-group="c" data-team="España"><td><span class="pos-dot pos-dot--q">1</span>España</td><td>2</td><td>2</td><td>0</td><td>0</td><td>6</td></tr>
+              <tr class="highlighted" data-group="c" data-team="Curazao"><td><span class="pos-dot pos-dot--q">2</span>Curazao</td><td>2</td><td>1</td><td>1</td><td>0</td><td>4</td></tr>
+              <tr data-group="c" data-team="Japón"><td><span class="pos-dot pos-dot--n">3</span>Japón</td><td>2</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+              <tr data-group="c" data-team="Costa Rica"><td><span class="pos-dot pos-dot--n">4</span>Costa Rica</td><td>2</td><td>0</td><td>0</td><td>2</td><td>0</td></tr>
+              <!-- Grupo D -->
+              <tr><td colspan="6" style="font-size:10px;font-weight:600;letter-spacing:.32px;text-transform:uppercase;color:var(--cds-text-secondary);padding:6px 16px;background:var(--cds-layer-01)">Grupo D · En juego</td></tr>
+              <tr data-group="d" data-team="Francia"><td><span class="pos-dot pos-dot--q">1</span>Francia</td><td>2</td><td>1</td><td>1</td><td>0</td><td>4</td></tr>
+              <tr data-group="d" data-team="Croacia"><td><span class="pos-dot pos-dot--q">2</span>Croacia</td><td>2</td><td>1</td><td>1</td><td>0</td><td>4</td></tr>
+              <tr data-group="d" data-team="Túnez"><td><span class="pos-dot pos-dot--n">3</span>Túnez</td><td>2</td><td>1</td><td>0</td><td>1</td><td>3</td></tr>
+              <tr data-group="d" data-team="Australia"><td><span class="pos-dot pos-dot--n">4</span>Australia</td><td>2</td><td>0</td><td>0</td><td>2</td><td>0</td></tr>
+              <!-- Grupo B -->
+              <tr><td colspan="6" style="font-size:10px;font-weight:600;letter-spacing:.32px;text-transform:uppercase;color:var(--cds-text-secondary);padding:6px 16px;background:var(--cds-layer-01)">Grupo B</td></tr>
+              <tr data-group="b" data-team="Brasil"><td><span class="pos-dot pos-dot--q">1</span>Brasil</td><td>2</td><td>2</td><td>0</td><td>0</td><td>6</td></tr>
+              <tr data-group="b" data-team="Portugal"><td><span class="pos-dot pos-dot--q">2</span>Portugal</td><td>2</td><td>1</td><td>0</td><td>1</td><td>3</td></tr>
+              <tr data-group="b" data-team="Marruecos"><td><span class="pos-dot pos-dot--n">3</span>Marruecos</td><td>2</td><td>1</td><td>0</td><td>1</td><td>3</td></tr>
+              <tr data-group="b" data-team="Ghana"><td><span class="pos-dot pos-dot--n">4</span>Ghana</td><td>2</td><td>0</td><td>0</td><td>2</td><td>0</td></tr>
+              <!-- Grupo A (hidden by default) -->
+              <tr class="extra-group"><td colspan="6" style="font-size:10px;font-weight:600;letter-spacing:.32px;text-transform:uppercase;color:var(--cds-text-secondary);padding:6px 16px;background:var(--cds-layer-01)">Grupo A</td></tr>
+              <tr class="extra-group" data-group="a" data-team="EE.UU."><td><span class="pos-dot pos-dot--q">1</span>EE.UU.</td><td>2</td><td>2</td><td>0</td><td>0</td><td>6</td></tr>
+              <tr class="extra-group" data-group="a" data-team="México"><td><span class="pos-dot pos-dot--q">2</span>México</td><td>2</td><td>1</td><td>0</td><td>1</td><td>3</td></tr>
+              <tr class="extra-group" data-group="a" data-team="Polonia"><td><span class="pos-dot pos-dot--n">3</span>Polonia</td><td>2</td><td>1</td><td>0</td><td>1</td><td>3</td></tr>
+              <tr class="extra-group" data-group="a" data-team="Arabia Saudí"><td><span class="pos-dot pos-dot--n">4</span>Arabia Saudí</td><td>2</td><td>0</td><td>0</td><td>2</td><td>0</td></tr>
+              <!-- Grupo E (hidden) -->
+              <tr class="extra-group"><td colspan="6" style="font-size:10px;font-weight:600;letter-spacing:.32px;text-transform:uppercase;color:var(--cds-text-secondary);padding:6px 16px;background:var(--cds-layer-01)">Grupo E</td></tr>
+              <tr class="extra-group" data-group="e" data-team="Argentina"><td><span class="pos-dot pos-dot--q">1</span>Argentina</td><td>2</td><td>2</td><td>0</td><td>0</td><td>6</td></tr>
+              <tr class="extra-group" data-group="e" data-team="Países Bajos"><td><span class="pos-dot pos-dot--q">2</span>Países Bajos</td><td>2</td><td>1</td><td>0</td><td>1</td><td>3</td></tr>
+              <tr class="extra-group" data-group="e" data-team="Ecuador"><td><span class="pos-dot pos-dot--n">3</span>Ecuador</td><td>2</td><td>1</td><td>0</td><td>1</td><td>3</td></tr>
+              <tr class="extra-group" data-group="e" data-team="Camerún"><td><span class="pos-dot pos-dot--n">4</span>Camerún</td><td>2</td><td>0</td><td>0</td><td>2</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="cds-btn cds-btn--ghost" id="see-more-btn" onclick="toggleExtra()" style="width:100%;justify-content:center;border-top:1px solid var(--cds-border-subtle)">
+          Ver todos los grupos
+          <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M16 22L6 12l1.4-1.4L16 19.2l8.6-8.6L26 12z"/></svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       BLOQUE 4 · DATO CURIOSO / INTRAHISTORIA
+       Components: InlineNotification, ExpandableTile,
+                   ClickableTile, DonutChart
+  ════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">El dato curioso</span>
+
+    </div>
+
+    <div class="cds-row">
+      <!-- BarChart horizontal: top 4 mayores y bottom 4 menores por población -->
+      <div class="cds-col cds-col--lg-8" style="margin-bottom:16px">
+        <div class="cds-tile">
+          <div style="margin-bottom:4px">
+            <span style="font-size:12px;font-weight:600;letter-spacing:.32px;text-transform:uppercase;color:var(--cds-text-secondary)">Población (hab.) · Las 4 selecciones más grandes y las 4 más pequeñas</span>
+          </div>
+          <div class="chart-wrap" style="height:300px">
+            <canvas id="popChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <!-- ClickableTile: enlace al satélite / artículo -->
+      <div class="cds-col cds-col--lg-8">
+        <a class="cds-tile cds-tile--clickable" href="#" style="display:flex;flex-direction:column;text-decoration:none;color:inherit;overflow:hidden">
+          <div style="font-size:18px;font-weight:400;line-height:1.4;margin-bottom:8px">
+            Curazao, la selección más pequeña de la historia del Mundial
+          </div>
+          <div style="font-size:14px;color:var(--cds-text-secondary);margin-bottom:16px;flex:1">
+            160.000 habitantes, un aeropuerto y un sueño. Así llegó la isla caribeña a su primer mundial.
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto">
+            <span class="cds-link">Leer el reportaje completo</span>
+            <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" style="color:var(--cds-interactive);flex-shrink:0"><path d="M26 6v2h-2.1l-8.5 8.5-1.4-1.4L22.6 6.6 20 6h2V4zm-2 10h2v12H6V8h12v2H8v16h16V16z"/></svg>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       BLOQUE 5 · ÚLTIMAS NOTICIAS
+       Components: Tile/ClickableTile, Grid, SkeletonText, Link
+  ════════════════════════════════════════════ -->
+  <div class="section" style="padding-bottom:48px">
+    <div class="section-header">
+      <span class="section-title">Últimas noticias</span>
+      <a class="cds-link" href="#">Ver todas →</a>
+    </div>
+
+    <div class="cds-row">
+
+      <!-- ClickableTile 1 -->
+      <div class="cds-col cds-col--lg-4" style="margin-bottom:16px">
+        <a class="cds-tile cds-tile--clickable" href="#" style="display:block;min-height:200px">
+          <div style="height:100px;background:var(--cds-border-subtle);margin:-16px -16px 12px;overflow:hidden">
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,#e0e0e0,#c6c6c6);display:flex;align-items:center;justify-content:center">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" style="color:#a8a8a8;opacity:.5"><path d="M22 4H6a2 2 0 00-2 2v20a2 2 0 002 2h20a2 2 0 002-2V10zm0 2l4 4h-4zM6 26V6h14v6h6v14z"/></svg>
+            </div>
+          </div>
+          <span class="cds-tag cds-tag--red" style="margin-bottom:8px;display:inline-block">Crónica</span>
+          <div style="font-size:16px;font-weight:500;line-height:1.3;margin-bottom:8px">España aplasta a Francia y lidera el Grupo C con solvencia</div>
+          <div style="font-size:12px;color:var(--cds-text-secondary);margin-bottom:12px">Lamine Yamal vuelve a brillar con un golazo en el minuto 23.</div>
+          <a class="cds-link" href="#">Leer artículo</a>
+        </a>
+      </div>
+
+      <!-- ClickableTile 2 -->
+      <div class="cds-col cds-col--lg-4" style="margin-bottom:16px">
+        <a class="cds-tile cds-tile--clickable" href="#" style="display:block;min-height:200px">
+          <div style="height:100px;background:var(--cds-border-subtle);margin:-16px -16px 12px;overflow:hidden">
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,#e0e0e0,#c6c6c6);display:flex;align-items:center;justify-content:center">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" style="color:#a8a8a8;opacity:.5"><path d="M22 4H6a2 2 0 00-2 2v20a2 2 0 002 2h20a2 2 0 002-2V10zm0 2l4 4h-4zM6 26V6h14v6h6v14z"/></svg>
+            </div>
+          </div>
+          <span class="cds-tag cds-tag--teal" style="margin-bottom:8px;display:inline-block">Historia</span>
+          <div style="font-size:16px;font-weight:500;line-height:1.3;margin-bottom:8px">Rangelo Janga y el gol que hizo llorar a toda Curazao</div>
+          <div style="font-size:12px;color:var(--cds-text-secondary);margin-bottom:12px">El delantero del Roda JC marcó el primero de su selección en un Mundial.</div>
+          <a class="cds-link" href="#">Leer artículo</a>
+        </a>
+      </div>
+
+      <!-- ClickableTile 3 -->
+      <div class="cds-col cds-col--lg-4" style="margin-bottom:16px">
+        <a class="cds-tile cds-tile--clickable" href="#" style="display:block;min-height:200px">
+          <div style="height:100px;background:var(--cds-border-subtle);margin:-16px -16px 12px;overflow:hidden">
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,#e0e0e0,#c6c6c6);display:flex;align-items:center;justify-content:center">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" style="color:#a8a8a8;opacity:.5"><path d="M22 4H6a2 2 0 00-2 2v20a2 2 0 002 2h20a2 2 0 002-2V10zm0 2l4 4h-4zM6 26V6h14v6h6v14z"/></svg>
+            </div>
+          </div>
+          <span class="cds-tag cds-tag--purple" style="margin-bottom:8px;display:inline-block">Datos</span>
+          <div style="font-size:16px;font-weight:500;line-height:1.3;margin-bottom:8px">Aficiones trasnochadoras: qué selecciones ven el mundial de madrugada</div>
+          <div style="font-size:12px;color:var(--cds-text-secondary);margin-bottom:12px">Japón y Corea del Sur ven 8 partidos entre las 2 y las 6 AM.</div>
+          <a class="cds-link" href="#">Leer artículo</a>
+        </a>
+      </div>
+
+      <!-- SkeletonText Tile (loading state) -->
+      <div class="cds-col cds-col--lg-4" style="margin-bottom:16px">
+        <div class="cds-tile" style="min-height:200px">
+          <div class="cds-skeleton-placeholder" style="height:100px;margin:-16px -16px 12px"></div>
+          <div class="cds-skeleton-text" style="margin-bottom:8px">
+            <div class="cds-skeleton-text__line" style="width:60px;height:20px"></div>
+          </div>
+          <div class="cds-skeleton-text">
+            <div class="cds-skeleton-text__line"></div>
+            <div class="cds-skeleton-text__line" style="width:80%"></div>
+          </div>
+          <div class="cds-skeleton-text" style="margin-top:6px">
+            <div class="cds-skeleton-text__line" style="width:75%"></div>
+            <div class="cds-skeleton-text__line" style="width:55%"></div>
+          </div>
+          <div class="cds-skeleton-text" style="margin-top:12px">
+            <div class="cds-skeleton-text__line" style="width:100px;height:14px"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /cds-grid -->
+
+<style>
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.2} }
+.extra-group { display:none; }
+.extra-group.visible { display:table-row; }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+/* ── ProgressBar animation ── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const bar = document.getElementById('match-bar');
+    if (bar) bar.style.width = '81%';
+  }, 200);
+});
+
+/* ── ExpandableTile ── */
+/* ── Chart.js: Population BarChart horizontal (dual x-axis) ── */
+window.addEventListener('load', () => {
+  const ctx = document.getElementById('popChart');
+  if (!ctx) return;
+  const labels = ['EE.UU.', 'Brasil', 'México', 'Japón', 'Bosnia y H.', 'Catar', 'Cabo Verde', 'Curazao'];
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Población',
+          data: [335, 216, 129, 124, 3.27, 2.9, 0.6, 0.15],
+          backgroundColor: ['#0f62fe','#0f62fe','#0f62fe','#0f62fe','#da1e28','#da1e28','#da1e28','#da1e28'],
+          borderWidth: 0,
+        }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          titleFont: { family: 'IBM Plex Sans' }, bodyFont: { family: 'IBM Plex Sans' },
+          callbacks: {
+            label: (item) => {
+              const v = item.parsed.x;
+              if (v < 1) return ` ${Math.round(v * 1000)}K hab.`;
+              return ` ${v}M hab.`;
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          grid: { color: '#e0e0e0' },
+          ticks: { font: { family: 'IBM Plex Sans', size: 12 }, color: '#161616' }
+        },
+        x: {
+          type: 'logarithmic',
+          grid: { color: '#e0e0e0' },
+          ticks: {
+            font: { family: 'IBM Plex Sans', size: 11 }, color: '#525252',
+            callback: (v) => {
+              const map = { 0.1: '100K', 1: '1M', 10: '10M', 100: '100M' };
+              return map[v] ?? null;
+            }
+          },
+          title: { display: true, text: 'Habitantes (escala logarítmica)', font: { family: 'IBM Plex Sans', size: 11 }, color: '#525252' },
+          min: 0.1, max: 400,
+        }
+      }
+    }
+  });
+});
+
+/* ── DataTable: search ── */
+function filterTable(val) {
+  const clear = document.getElementById('search-clear');
+  clear.classList.toggle('visible', val.length > 0);
+  const rows = document.querySelectorAll('#standings-table tbody tr[data-team]');
+  rows.forEach(row => {
+    const team = row.getAttribute('data-team') || '';
+    row.style.display = team.toLowerCase().includes(val.toLowerCase()) ? '' : 'none';
+  });
+}
+function clearSearch() {
+  const input = document.getElementById('standings-search');
+  input.value = '';
+  filterTable('');
+  input.focus();
+}
+
+/* ── DataTable: view toggle ── */
+function setView(v) {
+  document.getElementById('btn-group').classList.toggle('active', v === 'group');
+  document.getElementById('btn-general').classList.toggle('active', v === 'general');
+}
+
+/* ── DataTable: expand groups ── */
+let extraOpen = false;
+function toggleExtra() {
+  extraOpen = !extraOpen;
+  document.querySelectorAll('.extra-group').forEach(r => r.classList.toggle('visible', extraOpen));
+  const btn = document.getElementById('see-more-btn');
+  btn.childNodes[0].textContent = extraOpen ? 'Ver menos ' : 'Ver todos los grupos ';
+}
+
+/* ── DataTable: sort ── */
+function sortTable(col) {
+  const tbody = document.getElementById('standings-body');
+  const rows = Array.from(tbody.querySelectorAll('tr[data-team]'));
+  rows.sort((a, b) => {
+    const av = a.cells[col] ? a.cells[col].textContent.trim() : '';
+    const bv = b.cells[col] ? b.cells[col].textContent.trim() : '';
+    return col === 0 ? av.localeCompare(bv) : Number(bv) - Number(av);
+  });
+}
+
+/* ── Chart.js: BarChartSimple ── */
+window.addEventListener('load', () => {
+  const ctx = document.getElementById('barChart');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Goles', 'Asistencias', 'Minutos'],
+      datasets: [
+        {
+          label: 'Yamal',
+          data: [3, 2, null],
+          backgroundColor: '#da1e28',
+          borderWidth: 0,
+          yAxisID: 'y',
+        },
+        {
+          label: 'Janga',
+          data: [1, 0, null],
+          backgroundColor: '#009d9a',
+          borderWidth: 0,
+          yAxisID: 'y',
+        },
+        {
+          label: 'Yamal (min)',
+          data: [null, null, 160],
+          backgroundColor: '#da1e28',
+          borderWidth: 0,
+          yAxisID: 'y2',
+        },
+        {
+          label: 'Janga (min)',
+          data: [null, null, 145],
+          backgroundColor: '#009d9a',
+          borderWidth: 0,
+          yAxisID: 'y2',
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            font: { family: 'IBM Plex Sans', size: 12 }, boxWidth: 12, padding: 16,
+            filter: (item) => !item.text.includes('(min)')
+          }
+        },
+        tooltip: { titleFont: { family: 'IBM Plex Sans' }, bodyFont: { family: 'IBM Plex Sans' } }
+      },
+      scales: {
+        x: { grid: { color: '#e0e0e0' }, ticks: { font: { family: 'IBM Plex Sans', size: 12 }, color: '#525252' } },
+        y: {
+          position: 'left',
+          grid: { color: '#e0e0e0' },
+          ticks: { font: { family: 'IBM Plex Sans', size: 12 }, color: '#525252' },
+          beginAtZero: true, max: 8,
+          title: { display: true, text: 'Goles / Asistencias', font: { family: 'IBM Plex Sans', size: 11 }, color: '#525252' }
+        },
+        y2: {
+          position: 'right',
+          grid: { drawOnChartArea: false },
+          ticks: { font: { family: 'IBM Plex Sans', size: 12 }, color: '#525252' },
+          beginAtZero: true, max: 200,
+          title: { display: true, text: 'Minutos', font: { family: 'IBM Plex Sans', size: 11 }, color: '#525252' }
+        }
+      }
+    }
+  });
+});
+
+
+</script>
+</body>
+</html>

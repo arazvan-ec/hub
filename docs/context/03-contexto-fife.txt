@@ -1,0 +1,301 @@
+FIFE · Hub temático ensamblado por agentes
+Documento de contexto · Hackaton de IA y Agentes · El Confidencial · 16 de abril de 2026
+
+================================================================
+1. PITCH
+================================================================
+
+Un hub editorial para grandes coberturas (mundial, elecciones, JJOO, Oscars…) construido sobre una capa de datos enriquecida, una librería de componentes visuales reutilizables y agentes de IA que detectan historias y mantienen el hub vivo. Lo estrenamos con el Mundial 2026.
+
+
+================================================================
+2. PROBLEMA
+================================================================
+
+Cada vez que El Confidencial aborda un gran evento recurrente, hay tres fricciones:
+
+1. Producción lenta y casi desde cero.
+   Cada cobertura especial se monta con mucho trabajo manual: recolectar datos, diseñar piezas a medida, coordinar textos y visuales. Se reutiliza algo del trabajo previo, pero el coste sigue siendo alto, y la mayor parte muere con el evento. No construimos infraestructura editorial reutilizable.
+
+2. Experiencia de lector fragmentada.
+   La cobertura se dispersa en decenas de noticias sueltas. El lector que quiere seguir "lo que está pasando" no encuentra un lugar donde la historia esté hilada: previa, durante y post. No hay hub.
+
+3. Radar editorial limitado.
+   El radar editorial depende del tiempo que los redactores puedan dedicar a explorar los datos. Con eventos densos en información (un mundial cruza deporte, política, economía, cultura, demografía), muchos ángulos interesantes se pierden simplemente porque nadie los detectó a tiempo.
+
+
+================================================================
+3. SOLUCIÓN: TRES CAPAS
+================================================================
+
+CAPA 1 — DATOS
+Un modelo común del evento. Para el mundial: selecciones, jugadores, partidos, sedes, horarios, indicadores país. Alimentada por APIs públicas y enriquecida con contexto editorial.
+
+Las herramientas de datos son primitivas atómicas que los agentes componen libremente:
+
+  query_country(id)         → Datos de un país: población, PIB, superficie, zona horaria
+  compare_metrics(ids[])    → Compara una métrica entre varios países
+  filter_matches(criteria)  → Filtra partidos por sede, fecha, hora local, grupo
+  get_standings(group)      → Clasificación actual de un grupo
+  query_players(filters)    → Jugadores por selección, lugar de nacimiento, stats
+  get_schedule(team_id)     → Calendario completo de una selección
+
+Regla: no se programa lógica de negocio en las herramientas. El agente decide qué combinar y en qué orden. Para cambiar comportamiento, se edita el prompt, no se refactoriza código.
+
+
+CAPA 2 — LIBRERÍA DE COMPONENTES REUTILIZABLES
+Piezas autocontenidas que funcionan como bloques del hub y como artículos extraíbles. Cada componente es una plantilla: hoy se rellena con datos del mundial, mañana con datos de otra cobertura.
+
+MVP de componentes:
+  - Pedir datos → generar visualización → desgranar en componentes → guardar para reutilizar
+  - Poder elegir qué componentes usar para una petición
+
+
+CAPA 3 — AGENTES DE IA
+Dos roles, ninguno autor de contenido editorial:
+
+  Agente detective de ángulos.
+  Cruza la capa de datos, detecta patrones, contrastes y oportunidades narrativas, y las presenta a la redacción como sugerencias de historias con los datos ya preparados. La redacción decide qué contar y cómo contarlo.
+
+  Agente de datos vivos.
+  Mantiene la capa de datos y los componentes del hub sincronizados con APIs externas: resultados, alineaciones, cambios de horario, clasificaciones. Refresca automáticamente lo que en un hub manual habría que actualizar a mano pieza por pieza.
+
+Dónde NO entra el agente: no escribe texto editorial, no firma piezas, no decide el tono. La autoría y el criterio son de la redacción. El agente acelera y amplifica el trabajo humano, no lo sustituye.
+
+
+================================================================
+4. LOS 5 BLOQUES DEL HUB
+================================================================
+
+El hub se compone de 5 bloques:
+
+  BLOQUE 1 · Resultado del partido en curso
+  Score en vivo, minuto, goles. Alimentado por el agente de datos vivos.
+  Plantilla reutilizable → resultados electorales, medallero JJOO.
+
+  BLOQUE 2 · Clasificación general
+  Tabla de standings actualizada automáticamente.
+  Plantilla reutilizable → tabla de escaños, medallero por país.
+
+  BLOQUE 3 · Duelo de los 2 mejores jugadores
+  Comparativa head-to-head de los 2 mejores jugadores de los equipos en curso, seleccionados automáticamente por el agente en base a estadísticas (goles, asistencias, minutos, valoración). La redacción puede validar o cambiar.
+  Plantilla reutilizable → candidato vs candidato, atleta vs atleta.
+
+  BLOQUE 4 · El dato curioso / la intrahistoria
+  El bloque estrella del agente detective. Aquí aparecen los ángulos que el agente descubre cruzando datos: demográficos, económicos, culturales, geográficos. La redacción valida y enriquece.
+  Plantilla reutilizable → el comodín editorial, aplicable a cualquier cobertura.
+
+  BLOQUE 5 · Últimas noticias publicadas
+  Feed de las últimas piezas publicadas sobre la cobertura.
+  Plantilla reutilizable → feed de noticias de cualquier evento.
+
+
+================================================================
+5. ARQUITECTURA AGENT-NATIVE
+================================================================
+
+Arquitectura basada en "Agent-native Architectures" (Dan Shipper & Claude, Every.to).
+Ref: https://every.to/guides/agent-native
+
+PRINCIPIOS ADOPTADOS
+
+  Granularidad.
+  Las herramientas son primitivas atómicas. Las funcionalidades son resultados que un agente logra operando en bucle. La capa de datos no es una API monolítica; son herramientas atómicas que los agentes componen libremente.
+
+  Composabilidad.
+  Mismas herramientas + distinto prompt = distinta cobertura. Las herramientas son agnósticas del evento. Lo que cambia es el prompt:
+
+    Prompt Mundial 2026:
+    "Busca contrastes demográficos entre selecciones clasificadas.
+    Detecta partidos que las aficiones tienen que ver de madrugada.
+    Identifica jugadores con historias de migración interesantes."
+
+    Prompt Elecciones generales:
+    "Busca contrastes demográficos entre circunscripciones.
+    Detecta candidatos con orígenes geográficos inusuales.
+    Identifica patrones de participación por zona horaria."
+
+  Capacidad emergente.
+  El agente detective no tiene un catálogo cerrado de "tipos de historia". Tiene herramientas atómicas y un objetivo ("busca contrastes interesantes"). Puede descubrir ángulos que nadie anticipó.
+
+  Mejora continua.
+  El sistema mejora sin cambios de código, a través de contexto acumulado y refinamiento de prompts. Implementado mediante el patrón context.md.
+
+  Aprobación editorial (en vez de paridad total).
+  Desviación consciente del artículo original. En FIFE, la redacción actúa como gate explícito: el agente sugiere, el humano decide. Esto es correcto para un newsroom donde el control editorial humano es una feature, no una limitación.
+
+    Detectar un ángulo editorial    → Auto (agente sugiere a redacción)
+    Actualizar resultado de partido → Auto (datos vivos, sin intervención)
+    Publicar una pieza en el hub    → Humano (aprobación explícita)
+    Decidir tono o enfoque          → Humano (siempre editorial)
+
+
+PATRÓN CONTEXT.MD
+
+Cada cobertura tiene un archivo context.md que actúa como memoria persistente del agente. Se lee al inicio de cada sesión y se actualiza al final.
+
+  Contenido tipo:
+  - Evento (nombre, sedes, fechas, formato)
+  - Fuentes de datos autorizadas
+  - Componentes disponibles (con versión)
+  - Ángulos explorados (publicados / descartados con motivo)
+  - Ángulos pendientes de revisión
+  - Estado actual (última sincronización, fase del torneo, próximo refresh)
+
+
+ARQUITECTURA TÉCNICA
+
+  Capa de datos:
+  - Base de datos (Supabase o similar) con modelo relacional del evento
+  - Herramientas atómicas expuestas como funciones
+  - Fuentes pautadas por cobertura (definidas en context.md)
+
+  Capa de agentes:
+  - Agente detective: opera en bucle sobre herramientas atómicas buscando ángulos. Usa la API de Anthropic (Claude). Presenta sugerencias a la redacción con datos ya preparados.
+  - Agente datos vivos: servicio server-side que sincroniza APIs externas periódicamente. Actualiza componentes del hub automáticamente.
+  - Ambos leen y actualizan el context.md de su cobertura.
+
+  Capa de componentes:
+  - Librería de componentes reutilizables
+  - Cada componente es una plantilla que recibe datos estructurados
+  - Se pueden componer, extraer como satélites, o reutilizar en otra cobertura
+
+  Comunicación agente → UI:
+  - Server-Sent Events o WebSockets para progreso en tiempo real
+  - El usuario ve qué está haciendo el agente ("Analizando datos demográficos...")
+  - No hay acciones silenciosas — la transparencia genera confianza
+
+
+ANTI-PATRONES A EVITAR
+
+  - Agente como router: no usar el agente solo para elegir qué función llamar. Debe operar en bucle hasta lograr un resultado.
+  - Herramientas con lógica de negocio: no meter decisiones editoriales dentro de las herramientas. El juicio va en el prompt.
+  - Request/response: no diseñar para una sola ida y vuelta. El agente itera hasta completar.
+  - Paridad total: en FIFE el agente NO tiene paridad total con el usuario. La redacción mantiene el control editorial.
+
+
+================================================================
+6. REUTILIZACIÓN
+================================================================
+
+SATÉLITES INTRA-COBERTURA
+Cada pieza del hub puede extraerse como artículo autónomo con su propia URL, metadatos y hilo editorial ampliado. El mapa de jugadores se convierte en un reportaje sobre multiculturalismo; la tabla de trasnoche, en una pieza de lifestyle. Un mismo trabajo alimenta hub y portada.
+
+REUTILIZACIÓN INTER-COBERTURA
+Las plantillas no mueren con el mundial:
+  Mapa comparativo de países       → mapa de circunscripciones electorales
+  Calendario filtrable             → calendario electoral o de temporada
+  Ficha de jugador                 → ficha de candidato
+  Tabla de clasificación           → tabla de escaños o medallero
+  Duelo de jugadores               → duelo de candidatos
+
+Lo que construimos hoy es infraestructura que servirá en la próxima cobertura grande.
+
+
+================================================================
+7. MVP Y DEMO
+================================================================
+
+MVP: hub v0 con los 5 bloques funcionando. Al menos el bloque 4 conectado al agente detective para demostrar el ciclo completo:
+
+  1. El agente lee context.md → sabe qué fuentes usar
+  2. El agente ejecuta en bucle:
+     a. get_schedule(todas_las_selecciones)
+     b. query_country(id) → obtiene zona horaria de cada país
+     c. filter_matches(hora_local entre 2AM-6AM)
+     d. compare_metrics(selecciones, partidos_madrugada)
+  3. El agente genera visualización con componentes disponibles
+  4. El sistema descompone la visualización en componentes guardables
+  5. Redacción revisa, aprueba y publica en el hub
+  6. La pieza también se extrae como satélite (artículo autónomo)
+  7. El agente actualiza context.md con el ángulo publicado
+
+Fuera de alcance para hoy (roadmap):
+  - Personalización por lector
+  - Agente conversacional que responde al lector
+  - Integración con el CMS de producción
+  - Sistema de búsqueda de datos reutilizable
+
+
+================================================================
+8. PLAN DE TRABAJO
+================================================================
+
+EQUIPO
+  - Alin — Full-stack
+  - Javi — Front + dataviz
+  - Miró — SEO
+  - Laura — Diseño + producto
+
+FASE 0 · KICKOFF (30 min)
+Todos juntos: alinear bloques, decidir fuentes de datos, repartir tareas.
+
+FASE 1 · CIMIENTOS (2h)
+
+  Alin
+  Modelo de datos + seed con datos reales del mundial (selecciones, jugadores, partidos, stats, horarios). Funciones atómicas de la arquitectura.
+  → Entregable: BD poblada + API/funciones consumibles.
+
+  Javi
+  Scaffold del hub + research de datos para stats de jugadores (goles, asistencias, valoración). Definir criterio de "los 2 mejores".
+  → Entregable: hub corriendo en local con 5 huecos + dataset de jugadores.
+
+  Miró
+  Investigar queries de búsqueda del mundial (qué busca la gente, qué oportunidades hay). Definir estructura de URLs y metadatos para que cada bloque sea extraíble como satélite.
+  → Entregable: documento de queries + propuesta de URLs/meta.
+
+  Laura
+  Diseño de los 5 bloques: layout, jerarquía, look & feel. Sistema visual mínimo (colores, tipo, cards).
+  → Entregable: wireframes/specs para que Alin y Javi construyan.
+
+FASE 2 · CONSTRUIR BLOQUES (3h)
+
+  Alin
+  Agente detective de ángulos (Claude API + funciones atómicas) + agente datos vivos (sync con APIs). Alimenta bloques 1, 2 y 4.
+
+  Javi
+  Bloque 3 (duelo jugadores, dataviz) + Bloque 1 (resultado partido) + Bloque 2 (clasificación).
+
+  Miró
+  Bloque 5 (últimas noticias) + copy editorial + textos de contexto para el bloque 4 (dato curioso). Aportar los ángulos que ha encontrado en el research de queries.
+
+  Laura
+  Bloque 4 (dato curioso / intrahistoria) → diseño + maquetación. QA visual de los bloques que van saliendo. Iterar specs si hace falta.
+
+FASE 3 · INTEGRACIÓN + DEMO (2h)
+
+  Alin
+  Conectar agentes con los bloques, flujo completo de la demo.
+
+  Javi
+  Polish visual de los bloques, responsive.
+
+  Miró
+  Preparar el guión de la presentación + asegurar que los satélites tienen SEO correcto.
+
+  Laura
+  QA final, ajustes de diseño, preparar la narrativa visual de la demo.
+
+FASE 4 · PRESENTACIÓN (última hora)
+Todos: ensayo + presentar.
+
+
+================================================================
+9. SIGUIENTES PASOS TRAS EL HACKATON
+================================================================
+
+  - Validar el MVP con la redacción.
+  - Empaquetar la librería de componentes como sistema reutilizable.
+  - Integrar con el CMS para que los satélites se publiquen con un clic.
+  - Planificar la segunda cobertura (elecciones o JJOO) para probar la reutilización real.
+
+
+================================================================
+EJEMPLOS DE PIEZAS CANDIDATAS (para futuras iteraciones)
+================================================================
+
+  - Calendario filtrable por selección (fechas, horarios, sedes)
+  - Mapa de jugadores nacidos fuera del país que representan (ref: Washington Post 2018)
+  - Comparativa de países (ej. Curazao, 160.000 hab., clasificado por primera vez)
+  - "Aficiones trasnochadoras" (qué aficiones ven partidos de madrugada)
+  - Bracket de predicciones (cruces, eliminatorias, pronósticos del lector)
